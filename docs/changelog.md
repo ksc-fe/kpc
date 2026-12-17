@@ -4,6 +4,11 @@ order: 99
 sidebar: doc
 ---
 
+## v3.8.1
+
+1. `Add` `Descriptions` 新增 `grid` 栅格布局开关（固定间距 16px/24px），可配置 `labelWidth` / `labelAlign`（label 定宽对齐）；标题栏新增 `extra`、`extraRight` 插槽。
+2. `Add` `DescriptionItem` 新增 `span`（`number | 'full'`）、`hideLabel`、`vertical`（三态继承父级 Descriptions）、`ellipsis`，并支持单项 `style` 合并；默认不传 `grid` 时保持原 flex 布局，向后兼容。
+
 ## v3.8.0
 
 1. `Add` 新增 AI 对话组件 `Bubble`、`BubbleList`、`FileCard`、`FileCardList`、`Sender`、`Think`、`XMarkdown`。[#1123](https://github.com/ksc-fe/kpc/issues/1123)
