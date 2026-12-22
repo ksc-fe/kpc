@@ -1,31 +1,52 @@
 import {DescriptionItem} from './item';
 import {makeStyles} from './styles';
+import {context as DescriptionsContext} from './context';
 import {getRestProps} from '../utils';
+import {className as cx} from 'intact';
 
 
-const {children, className, columns, title, vertical, items} = this.get();
+const {children, className, columns, title, vertical, items, grid, labelWidth, labelAlign} = this.get();
 const { k } = this.config;
 
 const classNameObj = {
     [`${k}-descriptions`]: true,
     [`${k}-vertical`]: vertical,
-    [className]: className,
-    [makeStyles(k, columns)]: true,
+    [makeStyles(k, !!grid, columns, labelWidth, labelAlign)]: true,
 };
 
 
-<div {...getRestProps(this)} class={classNameObj}>
-    <div v-if={$blocks.title || title} class={`${k}-descriptions-title`}>
-        <b:title>
-             <template v-if={title}>{title}</template>
-        </b:title>
+// 通过 context 把列数/布局/列间距下发给 DescriptionItem（items 与默认插槽子项都能取到）
+<DescriptionsContext.Provider value={{columns, grid: !!grid, vertical: !!vertical}}>
+    <div {...getRestProps(this)} class={cx(classNameObj, className)}>
+        <div v-if={$blocks.title || title || $blocks.extra || $blocks.extraRight} class={`${k}-descriptions-title`}>
+            <span class={`${k}-descriptions-title-text`}>
+                <b:title>
+                     <template v-if={title}>{title}</template>
+                </b:title>
+            </span>
+            <div v-if={$blocks.extra} class={`${k}-descriptions-extra`}>
+                <b:extra />
+            </div>
+            <div v-if={$blocks.extraRight} class={`${k}-descriptions-extra-right`}>
+                <b:extraRight />
+            </div>
+        </div>
+        <div class={`${k}-descriptions-content`}>
+            <template v-if={items}>
+                 <DescriptionItem
+                     v-for={items}
+                     label={$value.label}
+                     content={$value.content}
+                     append={$value.append}
+                     span={$value.span}
+                     hideLabel={$value.hideLabel}
+                     vertical={$value.vertical}
+                     ellipsis={$value.ellipsis}
+                 />
+            </template>
+            <template v-else>
+                {children}
+            </template>
+        </div>
     </div>
-    <div class={`${k}-descriptions-content`}>
-        <template v-if={items}>
-             <DescriptionItem v-for={items} label={$value.label} content={$value.content} append={$value.append} />
-        </template>
-        <template v-else>
-            {children}
-        </template>
-    </div>
-</div>
+</DescriptionsContext.Provider>
