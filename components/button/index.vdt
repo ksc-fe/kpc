@@ -15,6 +15,13 @@ const { cls, k } = this.config;
 
 const checked = this.isChecked();
 
+const buttonGroup = this.buttonGroup;
+const checkType = buttonGroup?.get('checkType') ?? 'none';
+const isCheckType = checkType !== 'none';
+// checkCorner 仅在 checkType 为 radio/checkbox 时生效
+const checkCorner = isCheckType && !!buttonGroup?.get('checkCorner');
+const btnWidth = buttonGroup?.get('btnWidth');
+
 const isIcon = child => (
     child.tag === Icon ||
     child.className && child.className.indexOf('icon') > -1
@@ -49,6 +56,7 @@ const classNameObj = {
     [cls('loading')]: loading,
     [cls('fluid')]: fluid,
     [cls('active')]: checked,
+    [cls('btn-corner')]: checkCorner,
     [cls('custom')]: color,
     [cls('disabled')]: disabled || loading,
     [cls('ghost')]: ghost,
@@ -63,13 +71,9 @@ const loadingIcon = (
     />
 );
 
-const buttonGroup = this.buttonGroup;
-const checkType = buttonGroup?.get('checkType') ?? 'none';
-const btnWidth = buttonGroup?.get('btnWidth');
 const _style = {
     width: typeof btnWidth === 'number' ? `${btnWidth}px` : btnWidth,
 }
-const isCheckType = checkType !== 'none';
 const typeStyles = theme[type];
 const waveColor = typeStyles && typeStyles.borderColor || color || theme.primary.borderColor;
 <Wave disabled={loading || disabled || type === 'none' || type === 'link'}
@@ -96,9 +100,18 @@ const waveColor = typeStyles && typeStyles.borderColor || color || theme.primary
         }
         <input type={checkType} v-if={isCheckType}
             class={`${k}-button-input`}
-            name={name} 
+            name={name}
             checked={checked}
             tabindex="-1"
         />
+        {checked && checkCorner ?
+            <span class={cls('btn-corner-mark')}>
+                <svg viewBox="0 0 16 16">
+                    <path d="M16 0 L16 16 L0 16 Z" fill="currentColor" />
+                    <path d="M8 10.5 L10 12.5 L13.5 7.5" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </span> :
+            null
+        }
     </DynamicButton>
 </Wave>

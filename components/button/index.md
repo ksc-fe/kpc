@@ -39,6 +39,7 @@ sidebar: doc
 | seperate | 是否展示间隔，此属性为错别字，已经在3.4.4以及之后的版本被删除，请使用正确的属性 `separate` | `boolean` | `false` | |
 | separate | 是否展示间隔 | `boolean` | `false` | 3.4.4 |
 | btnWidth | 指定按钮组每个按钮的固定宽度，默认根据内容撑开 | `number` &#124; `string` | `undefined` | 3.3.3 |
+| checkCorner | 选中项在按钮右下角展示对勾角标（仅 `checkType` 为 `radio`/`checkbox` 时生效） | `boolean` | `false` | 3.8.1 |
 
 # 方法
 

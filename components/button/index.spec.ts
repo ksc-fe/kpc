@@ -1,7 +1,8 @@
-import {Button} from './';
+import {Button, ButtonGroup} from './';
 import {dispatchEvent, mount, unmount, wait} from '../../test/utils';
 import GroupDemo from '~/components/button/demos/group';
-import {findDomFromVNode} from 'intact';
+import CheckCornerDemo from '~/components/button/demos/check-corner';
+import {Component, findDomFromVNode} from 'intact';
 import {button as buttonStyles} from './styles';
 import tinycolor from 'tinycolor2';
 
@@ -30,6 +31,34 @@ describe('Button', () => {
         dispatchEvent(checkboxShanghaiElement, 'click');
         await wait();
         expect(instance.get('cities')).to.eql(['shanghai']);
+    });
+
+    it('should show corner mark for checked buttons when checkCorner is enabled', async () => {
+        const [, element] = mount(CheckCornerDemo);
+        const inputs = element.querySelectorAll<HTMLInputElement>('.k-button-input');
+        const marks = () => element.querySelectorAll('.k-btn-corner-mark');
+        const cornerTexts = () => Array.from(element.querySelectorAll('.k-btn-corner')).map((el) => el.textContent!.trim());
+
+        // 默认选中：checkbox 的「流量管控」+ radio 的「自定义」
+        expect(marks().length).to.eql(2);
+        expect(cornerTexts()).to.eql(['流量管控', '自定义']);
+
+        // 勾选「认证鉴权」后新增一个角标
+        dispatchEvent(inputs[0], 'click');
+        await wait();
+        expect(marks().length).to.eql(3);
+
+        // 取消「流量管控」后角标移除
+        dispatchEvent(inputs[1], 'click');
+        await wait();
+        expect(marks().length).to.eql(2);
+        expect(cornerTexts()).to.eql(['认证鉴权', '自定义']);
+    });
+
+    it('should not render corner mark when checkCorner is not enabled', async () => {
+        const [, element] = mount(GroupDemo);
+        expect(element.querySelectorAll('.k-btn-corner-mark').length).to.eql(0);
+        expect(element.querySelectorAll('.k-btn-corner').length).to.eql(0);
     });
 
     it('method test', async () => {
