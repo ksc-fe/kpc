@@ -475,7 +475,52 @@ export const makeButtonStyles = cache(function makeButtonStyles(k: string, iconS
                     }
                 }
             `}
-        `
+        `,
+
+        // checked corner（ButtonGroup checkCorner 变体：选中项右下角对勾角标）
+        css`
+            &.${k}-btn-corner {
+                position: relative;
+                overflow: hidden;
+
+                .${k}-btn-corner-mark {
+                    position: absolute;
+                    // 1px 重合，避免放大时右下露缝
+                    right: -1px;
+                    bottom: -1px;
+                    // 三角尺寸 = 按钮高度 * √2/2，向偶数取整（default 32 → 22px）
+                    width: 22px;
+                    height: 22px;
+                    // 三角颜色走 currentColor，跟随 button type
+                    color: ${theme.color.primary};
+                    pointer-events: none;
+
+                    svg {
+                        display: block;
+                        width: 100%;
+                        height: 100%;
+                    }
+                }
+
+                // 三角颜色跟随 button type
+                &.${k}-primary .${k}-btn-corner-mark { color: ${theme.color.primary}; }
+                &.${k}-warning .${k}-btn-corner-mark { color: ${theme.color.warning}; }
+                &.${k}-danger .${k}-btn-corner-mark { color: ${theme.color.danger}; }
+                &.${k}-success .${k}-btn-corner-mark { color: ${theme.color.success}; }
+            }
+        `,
+
+        // 三角尺寸 = 按钮高度 * √2/2 向偶数取整（large 40→28 / small 24→16 / mini 20→14）
+        ...([
+            ['large', 28],
+            ['small', 16],
+            ['mini', 14],
+        ] as const).map(([size, value]) => css`
+            &.${k}-${size} .${k}-btn-corner-mark {
+                width: ${value}px;
+                height: ${value}px;
+            }
+        `)
     );
 });
 
@@ -578,6 +623,15 @@ export const makeButtonGroupStyles = cache(function makeButtonGroupStyles(k: str
         // separate
         &.${k}-separate {
             gap: 8px;
+
+            // separate + vertical：间隔排列时仍保持纵向
+            &.${k}-vertical {
+                flex-direction: column;
+
+                > .${k}-btn:not(.${k}-btn-icon) {
+                    width: 100%;
+                }
+            }
         }
     `;
 });

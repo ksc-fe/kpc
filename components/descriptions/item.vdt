@@ -1,28 +1,71 @@
-import {makeStyles} from './styles';
-import {getRestProps} from '../utils';
+import {getRestProps, addStyle} from '../utils';
+import {className as cx} from 'intact';
 import {Ellipsis} from '../ellipsis';
 
 const {
-    children, className, span, label, content, append
+    children, className, span, label, content, append, hideLabel, vertical, ellipsis
 } = this.get();
 const { k } = this.config;
+const descCtx = this.descriptionsContext.value || {columns: 1, grid: false, vertical: false};
+const isGrid = !!descCtx.grid;
+const columns = descCtx.columns || 1;
+// 未显式设置 vertical 时继承容器默认；显式 true/false 以自身为准
+const effectiveVertical = vertical === undefined ? !!descCtx.vertical : vertical;
 
 const classNameObj = {
     [`${k}-description-item`]: true,
-    [className]: className,
-    [makeStyles(k)]: true,
+    [`${k}-description-item-vertical`]: effectiveVertical,
 };
 
-<div {...getRestProps(this)} class={classNameObj}>
-    <div class={`${k}-description-item-label`}>
+// span 仅 grid 模式生效：grid-column 占列；flex（老布局）忽略 span
+const isFull = span === 'full';
+const isSpanNum = typeof span === 'number' && span > 0;
+const spanStyle = isGrid
+    ? (isFull ? {'grid-column': '1 / -1'} : (isSpanNum ? {'grid-column': `span ${Math.min(span, columns)}`} : undefined))
+    : undefined;
+
+// 合并外部传入的 style（getRestProps 的 style），避免被 spanStyle 覆盖
+const {style: restStyle, ...restAttrs} = getRestProps(this);
+const mergedStyle = addStyle(restStyle, spanStyle);
+
+// 内容省略：默认单行；false 不截断；number 多行。
+// 内容优先级：默认插槽(children) > content prop
+const useEllipsis = ellipsis !== false;
+const maxLines = typeof ellipsis === 'number' && ellipsis > 0 ? ellipsis : undefined;
+const hasChildren = children !== undefined && children !== null
+    && !(Array.isArray(children) && children.length === 0);
+const chosen = hasChildren ? children : content;
+const hasContent = hasChildren || (content !== undefined && content !== null);
+
+// 只有纯文本(string/number)才套 Ellipsis；VNode / 插槽富内容裸渲染。
+// 非法值（如普通 object）不在组件层特殊处理：Intact 渲染阶段 normalizeChildren 会抛 throwIfObjectIsNotVNode，即正常报错
+const isText = typeof chosen === 'string' || typeof chosen === 'number';
+
+// 结构：[label][content[main, append]]；content 为 flex 行，main 占剩余宽度、append flex:none 永不被裁；
+// vertical 时 item 列排，但 content 仍是行 → content+append 保持横向
+<div {...restAttrs} class={cx(classNameObj, className)} style={mergedStyle}>
+    <div v-if={!hideLabel} class={`${k}-description-item-label`}>
         <b:label>
              <template v-if={label}>{label}</template>
         </b:label>
     </div>
-    <div class={`${k}-description-centent`}>
-        <Ellipsis>
-            {content || children}
-        </Ellipsis>
+    <div class={`${k}-description-content ${k}-description-centent`}>
+        <div v-if={isGrid} class={`${k}-description-content-main`}>
+            <Ellipsis v-if={hasContent && isText && useEllipsis} maxLines={maxLines}>
+                {chosen}
+            </Ellipsis>
+            <template v-else-if={hasContent}>
+                {chosen}
+            </template>
+        </div>
+        <template v-else>
+            <Ellipsis v-if={hasContent && isText && useEllipsis} maxLines={maxLines}>
+                {chosen}
+            </Ellipsis>
+            <template v-else-if={hasContent}>
+                {chosen}
+            </template>
+        </template>
         <div class={`${k}-description-option`} v-if={$blocks.append || append}>
             <b:append>
                 <template v-if={append}>{append}</template>

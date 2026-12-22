@@ -7,7 +7,9 @@ import { useConfigContext } from '../config';
 export interface ButtonGroupProps {
     vertical?: boolean
     value?: any
-    checkType?: 'none' | 'radio' | 'checkbox' 
+    checkType?: 'none' | 'radio' | 'checkbox'
+    /** 选中项显示右下角对勾角标（仅 checkType 为 radio/checkbox 时生效） */
+    checkCorner?: boolean
     fluid?: boolean
     seperate?: boolean
     separate?: boolean
@@ -19,6 +21,7 @@ const typeDefs: Required<TypeDefs<ButtonGroupProps>> = {
     value: null,
     fluid: Boolean,
     checkType: ['none', 'radio', 'checkbox'],
+    checkCorner: Boolean,
     seperate: Boolean,
     separate: Boolean,
     btnWidth: [Number, String],
