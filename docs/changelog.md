@@ -8,6 +8,7 @@ sidebar: doc
 
 1. `Add` `Descriptions` 新增 `grid` 栅格布局开关（固定间距 16px/24px），可配置 `labelWidth` / `labelAlign`（label 定宽对齐）；标题栏新增 `extra`、`extraRight` 插槽。
 2. `Add` `DescriptionItem` 新增 `span`（`number | 'full'`）、`hideLabel`、`vertical`（三态继承父级 Descriptions）、`ellipsis`，并支持单项 `style` 合并；默认不传 `grid` 时保持原 flex 布局，向后兼容。
+3. `Add` `ButtonGroup` 新增 `checkCorner` 属性，配合 `checkType`（`radio` / `checkbox`）时选中项在右下角展示对勾角标；仅对 `type="default"`（白底）按钮生效。
 
 ## v3.8.0
 

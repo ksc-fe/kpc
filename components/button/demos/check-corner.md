@@ -28,7 +28,11 @@ import {Button, ButtonGroup} from 'kpc';
 export default class extends Component {
     static template = template;
 
-    selected = ['flow'];
-    single = 'custom';
+    static defaults() {
+        return {
+            selected: ['flow'],
+            single: 'custom',
+        };
+    }
 }
 ```

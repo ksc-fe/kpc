@@ -18,8 +18,8 @@ const checked = this.isChecked();
 const buttonGroup = this.buttonGroup;
 const checkType = buttonGroup?.get('checkType') ?? 'none';
 const isCheckType = checkType !== 'none';
-// checkCorner 仅在 checkType 为 radio/checkbox 时生效
-const checkCorner = isCheckType && !!buttonGroup?.get('checkCorner');
+// checkCorner 仅在 checkType 为 radio/checkbox 且为默认（白底）按钮时生效，避免与彩色实心按钮的底色冲突
+const checkCorner = isCheckType && !!buttonGroup?.get('checkCorner') && !color && type === 'default';
 const btnWidth = buttonGroup?.get('btnWidth');
 
 const isIcon = child => (
